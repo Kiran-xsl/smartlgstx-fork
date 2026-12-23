@@ -221,8 +221,19 @@ fbq('track', 'PageView');
 <!-- End Meta Pixel Code -->
     <link rel="stylesheet" href="/cta.css">
     <link rel="stylesheet" href="/tailwind.css">
+    <style>
+        /* Slim $500 offer strip, links to the free audit page */
+        .sl-offer { display: flex; align-items: center; justify-content: center; gap: 20px; padding: 9px 16px 10px; background: #000d2e; color: #fff; font-family: 'Inter', sans-serif; font-size: 1.05rem; line-height: 1.3; font-weight: 700; text-align: center; text-decoration: none; }
+        .sl-offer__amt { display: inline-block; color: #FADC61; font-size: 1.6em; line-height: 1; font-weight: 800; letter-spacing: -.02em; vertical-align: -.08em; padding: 0 .04em .26em; background: url(/images/brush-stroke-gold.svg) left bottom / 100% .28em no-repeat; }
+        .sl-offer__go::first-letter { text-transform: uppercase; }
+        .sl-offer__go { flex: none; display: inline-block; background: #FADC61; color: #001850; border-radius: 999px; padding: 6px 14px; font-size: .9rem; white-space: nowrap; }
+        .sl-offer:hover .sl-offer__go { background: #e8c94a; }
+        .sl-offer:focus-visible { outline: 3px solid #FADC61; outline-offset: -3px; }
+        @media (max-width: 768px) { .sl-offer { font-size: min(.95rem, 4vw); padding: 7px 12px 8px; gap: 14px; text-align: left; } .sl-offer__l { display: block; white-space: nowrap; } .sl-offer__x { display: none; } .sl-offer__go { font-size: .85rem; padding: 6px 12px; } }
+    </style>
 </head>
 <body class="bg-white text-dark">
+    <a class="sl-offer" href="/get-your-free-audit" data-cta-location="offer-strip"><span><span class="sl-offer__l">We beat your shipping rates,</span> <span class="sl-offer__l">or we pay you <span class="sl-offer__amt">$500!</span></span></span> <span class="sl-offer__go"><span class="sl-offer__x">Get your </span>free audit</span></a>
     <!-- Navigation -->
     <nav class="sl-site-nav bg-navy text-white sticky top-0 z-50">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
