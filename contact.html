@@ -673,6 +673,7 @@ fbq('track', 'PageView');
                             window.location.href = '/thank-you';
                             return;
                         }
+                        if (window.slFormFail) slFormFail(res); // GA4 form_error, see attribution.js
                         // 422 = a field failed Formspree's validation: show its message here.
                         // Anything else (for example a captcha challenge Formspree only shows
                         // on its own page): fall back to the classic full-page post, so the
@@ -683,7 +684,7 @@ fbq('track', 'PageView');
                             showError(m);
                         }, function () { showError('Something went wrong sending your request.'); });
                     })
-                    .catch(function () { showError('We could not reach our form service.'); });
+                    .catch(function () { if (window.slFormFail) slFormFail(); showError('We could not reach our form service.'); });
             });
         })();
     </script>

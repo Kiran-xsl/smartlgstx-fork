@@ -1687,11 +1687,15 @@ fbq('track', 'PageView');
                                 });
                             } catch (trackErr) {}
                         } else {
-                            throw new Error('Form submission failed');
+                            if (window.slFormFail) slFormFail(response); // GA4 form_error, see attribution.js
+                            const failed = new Error('Form submission failed');
+                            failed.slCounted = true;
+                            throw failed;
                         }
                     })
                     .catch(error => {
                         // Error - show error message
+                        if (window.slFormFail && !error.slCounted) slFormFail();
                         submitButton.disabled = false;
                         submitButton.textContent = originalButtonText;
                         alert('Oops! There was a problem sending your report. Please try again or contact us directly.');

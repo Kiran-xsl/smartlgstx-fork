@@ -250,6 +250,43 @@
     gtag('event', 'form_submit', { form_id: f.id || 'unnamed_form', form_destination: 'formspree', page: window.location.pathname });
   }, true);
 
+  // ── Form problems (GA4 only, never Meta) ─────────────────────────────────
+  // form_error carries one fixed word in error_reason: missing_field, bad_email,
+  // human_check or server. Never the message shown and never what was typed.
+  // Each reason goes out once per page view.
+  var formErrorsSent = {};
+  function formError(reason) {
+    if (formErrorsSent[reason] || typeof gtag !== 'function') return;
+    formErrorsSent[reason] = true;
+    gtag('event', 'form_error', { error_reason: reason });
+  }
+  // The browser blocked Send: "invalid" fires on each field it stopped at. It
+  // doesn't bubble, so it is caught in the capture phase.
+  document.addEventListener('invalid', function (e) {
+    if (!formOf(e.target)) return;
+    var v = e.target.validity;
+    if (v.valueMissing) formError('missing_field');
+    else if (v.typeMismatch && e.target.type === 'email') formError('bad_email');
+  }, true);
+  // Formspree said no, or could not be reached. The form pages call this with
+  // the failed response, or with nothing when there was no response at all.
+  // Formspree's reply is read only to pick the word, and is not sent anywhere.
+  window.slFormFail = function (res) {
+    try {
+      if (!res) { formError('server'); return; }
+      res.clone().json().then(function (j) {
+        var list = (j && j.errors) || [];
+        if (!list.length) list = [{ message: (j && j.error) || '' }];
+        list.forEach(function (x) {
+          if (/captcha/i.test((x.code || '') + ' ' + (x.message || ''))) formError('human_check');
+          else if (/^(REQUIRED_FIELD_(EMPTY|MISSING)|EMPTY)$/.test(x.code)) formError('missing_field');
+          else if (x.code === 'TYPE_EMAIL') formError('bad_email');
+          else formError('server');
+        });
+      }).catch(function () { formError('server'); });
+    } catch (e) {}
+  };
+
   // ── Your Privacy Choices: what visitors see, and what reports and leads carry ──
   var gpcOn = navigator.globalPrivacyControl === true;
   if (sharingOff()) {
@@ -311,4 +348,22 @@
         /(?:^|;\s*)sl_privacy=no_share(?:;|$)/.test(document.cookie)) location.reload();
   });
 
+})();
+
+/* Scroll depth: 25, 50 and 75 percent, once each per page view.
+   Google's own "scroll" event already covers 90, so 90 is not sent here. */
+(function () {
+  var marks = [25, 50, 75], waiting = false;
+  function check() {
+    waiting = false;
+    var d = document.documentElement;
+    var seen = (window.pageYOffset + window.innerHeight) / d.scrollHeight * 100;
+    while (marks.length && seen >= marks[0]) {
+      var m = marks.shift();
+      if (typeof window.gtag === 'function') window.gtag('event', 'scroll_depth', { percent_scrolled: m });
+    }
+    if (!marks.length) window.removeEventListener('scroll', onScroll);
+  }
+  function onScroll() { if (!waiting) { waiting = true; requestAnimationFrame(check); } }
+  window.addEventListener('scroll', onScroll, { passive: true });
 })();
